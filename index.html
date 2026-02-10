@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Produktionstechnik – Lernkarten (PDF 1–9)</title>
+  <style>
+    :root { --bg:#0b1220; --card:#111b2e; --muted:#9fb0d0; --text:#e9f0ff; --accent:#5aa7ff; --good:#34d399; --bad:#fb7185; --warn:#fbbf24; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:linear-gradient(180deg,#070b14,#0b1220); color:var(--text); }
+    header { padding:18px 16px; border-bottom:1px solid rgba(255,255,255,.08); position:sticky; top:0; backdrop-filter: blur(10px); background:rgba(11,18,32,.72); z-index:10; }
+    h1 { margin:0 0 6px; font-size:18px; letter-spacing:.2px; }
+    .sub { margin:0; color:var(--muted); font-size:13px; line-height:1.25; }
+    main { max-width:980px; margin:0 auto; padding:16px; }
+    .grid { display:grid; grid-template-columns: 1fr; gap:12px; }
+    @media (min-width: 860px) { .grid { grid-template-columns: 360px 1fr; align-items:start; } }
+    .panel { background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:12px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    label { font-size:12px; color:var(--muted); display:block; margin-bottom:6px; }
+    select, input[type="search"] {
+      width:100%; padding:10px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.18); color:var(--text); outline:none;
+    }
+    select:focus, input[type="search"]:focus { border-color: rgba(90,167,255,.7); box-shadow:0 0 0 3px rgba(90,167,255,.15); }
+    .btn {
+      appearance:none; border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.18); color:var(--text);
+      padding:10px 12px; border-radius:10px; cursor:pointer; font-weight:600; font-size:13px;
+    }
+    .btn:hover { border-color: rgba(90,167,255,.55); }
+    .btn.primary { background:rgba(90,167,255,.16); border-color: rgba(90,167,255,.45); }
+    .btn.good { background:rgba(52,211,153,.14); border-color: rgba(52,211,153,.45); }
+    .btn.bad  { background:rgba(251,113,133,.14); border-color: rgba(251,113,133,.45); }
+    .btn.warn { background:rgba(251,191,36,.12); border-color: rgba(251,191,36,.45); }
+    .btn:disabled { opacity:.5; cursor:not-allowed; }
+    .stats { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top:10px; }
+    .stat { background:rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:10px; }
+    .stat .k { color:var(--muted); font-size:12px; }
+    .stat .v { font-size:16px; font-weight:800; margin-top:4px; }
+    .card {
+      background:linear-gradient(180deg, rgba(17,27,46,.9), rgba(17,27,46,.72));
+      border:1px solid rgba(255,255,255,.10); border-radius:18px; padding:18px; min-height:280px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    }
+    .chip { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px;
+      background:rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.10); color:var(--muted); font-size:12px;
+    }
+    .q { font-size:18px; font-weight:800; line-height:1.28; margin:12px 0 0; }
+    .a { margin-top:12px; padding-top:12px; border-top:1px dashed rgba(255,255,255,.14); color:var(--text); line-height:1.45; }
+    .a.hidden { display:none; }
+    .a ul { margin:8px 0 0 18px; }
+    .hint { color:var(--muted); font-size:12px; margin-top:10px; }
+    footer { margin-top:14px; color:var(--muted); font-size:12px; text-align:center; padding:10px 0 24px; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size:12px;
+      padding:2px 6px; border-radius:6px; border:1px solid rgba(255,255,255,.14); background:rgba(0,0,0,.18); color:var(--text);
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Produktionstechnik – Lernkarten (PDF 1–9)</h1>
+  <p class="sub">Ein-Datei-Tool für GitHub Pages. Filter nach Themenblock, Suche, Zufall, Fortschritt (localStorage). Tastatur: <span class="kbd">Space</span> Antwort, <span class="kbd">→</span> nächste, <span class="kbd">1</span> gewusst, <span class="kbd">2</span> nicht gewusst.</p>
+</header>
+
+<main>
+  <div class="grid">
+    <section class="panel">
+      <div style="display:grid; gap:10px;">
+        <div>
+          <label for="topic">Themenblock (PDF)</label>
+          <select id="topic"></select>
+        </div>
+
+        <div>
+          <label for="mode">Modus</label>
+          <select id="mode">
+            <option value="all">Alle Karten (gemischt)</option>
+            <option value="weak">Nur Schwachstellen (zuletzt „nicht gewusst“)</option>
+            <option value="new">Nur neue Karten (noch nie bewertet)</option>
+            <option value="known">Nur sichere Karten (zuletzt „gewusst“)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="search">Suche (Frage/Antwort)</label>
+          <input id="search" type="search" placeholder="z.B. Kanban, DMU, Fließfertigung …" />
+        </div>
+
+        <div class="row">
+          <button class="btn primary" id="btnReveal">Antwort zeigen</button>
+          <button class="btn" id="btnNext">Nächste Karte</button>
+          <button class="btn" id="btnShuffle">Mischen</button>
+        </div>
+
+        <div class="row">
+          <button class="btn good" id="btnGood">Gewusst (1)</button>
+          <button class="btn bad" id="btnBad">Nicht gewusst (2)</button>
+          <button class="btn warn" id="btnReset">Fortschritt zurücksetzen</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="k">Im Stapel</div><div class="v" id="stTotal">–</div></div>
+          <div class="stat"><div class="k">Gewusst</div><div class="v" id="stGood">–</div></div>
+          <div class="stat"><div class="k">Nicht gewusst</div><div class="v" id="stBad">–</div></div>
+        </div>
+
+        <div class="hint">
+          Tipp: Lass „Nur Schwachstellen“ laufen, bis <b>Nicht gewusst</b> → 0 fällt.
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <div class="row" style="justify-content:space-between;">
+        <span class="chip" id="chipTopic">PDF ?</span>
+        <span class="chip" id="chipIndex">–/–</span>
+      </div>
+      <div class="q" id="qText">Lade Karten …</div>
+      <div class="a hidden" id="aBox"></div>
+      <div class="hint" id="hintText"></div>
+    </section>
+  </div>
+
+  <footer>
+    Lokal gespeichert: dein Fortschritt liegt nur in deinem Browser (localStorage). Für ein neues Handy einfach neu starten oder selbst exportieren (optional).
+  </footer>
+</main>
+
+<script>
+  // ----------------------------
+  // Daten: Lernkarten (High-Yield) für PT, nach PDFs/Themenblöcken strukturiert
+  // ----------------------------
+  const CARDS = [
+    // PDF 1 – Einführung & Grundlagen
+    { id:"pt1-1", topic:"PDF 1 – Einführung", q:"Was ist das Ziel der Produktionstechnik?", a:["wirtschaftlich produzieren","termingerecht liefern","Qualität sicherstellen (Herstellung & Montage)"] },
+    { id:"pt1-2", topic:"PDF 1 – Einführung", q:"Nenne drei Aufgaben der Produktionstechnik.", a:["Planungsmethoden & Herstellungsverfahren anwenden","Probleme im Produktionsprozess analysieren","Optimierungs-/Rationalisierungs-/Automatisierungspotenziale aufzeigen","Methoden & Hilfsmittel erarbeiten"] },
+    { id:"pt1-3", topic:"PDF 1 – Einführung", q:"Welche drei Haupttechniken der Produktionstechnik kennst du?", a:["Fertigungstechnik","Verfahrenstechnik","Energietechnik"] },
+    { id:"pt1-4", topic:"PDF 1 – Einführung", q:"Welche drei Hilfstechniken der Produktionstechnik kennst du?", a:["Informationstechnik","Fördertechnik","Handhabungstechnik"] },
+
+    // PDF 2 – Wettbewerbsfähigkeit / Produktivität / LSK
+    { id:"pt2-1", topic:"PDF 2 – Wettbewerb", q:"Welche Faktoren bestimmen internationale Wettbewerbsfähigkeit? (nenn 5)", a:["Produktivität","Kostenfaktoren","Preisfaktoren","Produktqualität","Kundenservice","Liefertreue","Innovationsfähigkeit"] },
+    { id:"pt2-2", topic:"PDF 2 – Wettbewerb", q:"Was bedeutet Produktivität?", a:["Verhältnis Output/Input","Produktionsmenge im Verhältnis zum Faktoreinsatz (z.B. Arbeit, Kapital)"] },
+    { id:"pt2-3", topic:"PDF 2 – Wettbewerb", q:"Was sind Lohnstückkosten (LSK) und warum wichtig?", a:["Arbeitskosten je Leistungseinheit","≈ Arbeitskosten / Produktivität","zentraler Indikator für Wettbewerbsfähigkeit"] },
+
+    // PDF 3 – Virtuelle Prototypen / DMU / RP
+    { id:"pt3-1", topic:"PDF 3 – DMU/Prototypen", q:"Was ist ein Digital Mock-Up (DMU)?", a:["digitaler Prototyp auf Basis von 3D-CAD","realitätsnahe Visualisierung/Untersuchung/Simulation","z.B. Kollisions-, Montage-, Kinematikprüfung"] },
+    { id:"pt3-2", topic:"PDF 3 – DMU/Prototypen", q:"Nenne drei Vorteile virtueller Prototypen.", a:["Kosten-/Zeitersparnis","schnell änderbar","frühzeitige Fehlererkennung (Kollision/Montage)","Parallelisierung von Entwicklungsaktivitäten"] },
+    { id:"pt3-3", topic:"PDF 3 – DMU/Prototypen", q:"Virtueller vs. physischer Prototyp – Unterschied?", a:["virtuell: digital, schnell/ günstig, keine Haptik","physisch: haptisch/ergonomisch/Designwirkung real, aber teurer/langsamer"] },
+    { id:"pt3-4", topic:"PDF 3 – DMU/Prototypen", q:"Was ist Tesselierung / Triangulierung im Kontext CAD/DMU?", a:["Approximation einer Fläche durch Polygone","Triangulierung: Netz aus Dreiecken zur Komplexitätsreduktion (z.B. STL)"] },
+    { id:"pt3-5", topic:"PDF 3 – DMU/Prototypen", q:"Was ist Rapid Prototyping (RP)?", a:["generative/additive Fertigung von Prototypen","aus CAD → Slicing → Bauprozess (z.B. STL)"] },
+
+    // PDF 4 – Fertigungsstrukturen / Automatisierung
+    { id:"pt4-1", topic:"PDF 4 – Fertigungsstrukturen", q:"Nenne die drei grundlegenden Fertigungsstrukturen.", a:["Werkstattfertigung","Gruppenfertigung","Fließfertigung"] },
+    { id:"pt4-2", topic:"PDF 4 – Fertigungsstrukturen", q:"Werkstattfertigung – Kurzbeschreibung + typischer Einsatz?", a:["Maschinen nach Verrichtungen (z.B. alle Drehmaschinen)","hoch flexibel; Einzel-/Kleinserie","Nachteile: längere Wege, höhere Durchlaufzeiten"] },
+    { id:"pt4-3", topic:"PDF 4 – Fertigungsstrukturen", q:"Gruppenfertigung – Kurzbeschreibung.", a:["Maschinen für Werkstückfamilie zusammengefasst","Kompromiss aus Flexibilität und Durchsatz","reduziert Wege gegenüber Werkstatt"] },
+    { id:"pt4-4", topic:"PDF 4 – Fertigungsstrukturen", q:"Fließfertigung – zwei Vorteile und zwei Nachteile.", a:["Vorteile: kurze DLZ, geringe Stückkosten, hoher Durchsatz","Nachteile: geringe Flexibilität, hohe Störanfälligkeit, Änderungen teuer"] },
+
+    // PDF 5 – Prozessüberwachung
+    { id:"pt5-1", topic:"PDF 5 – Prozessüberwachung", q:"Was ist Prozessüberwachung in der Fertigung?", a:["Überwachung des Fertigungsprozesses (während oder nach)","Abweichungen/Werkzeugverschleiß früh erkennen","Ausschuss und Schäden vermeiden"] },
+    { id:"pt5-2", topic:"PDF 5 – Prozessüberwachung", q:"In-Prozess- vs. Post-Prozess-Messung – Unterschied?", a:["In-Prozess: während Bearbeitung, ohne Unterbrechung, sofort reagieren","Post-Prozess: nach Bearbeitung, Qualitätskontrolle, zusätzliche Zeit"] },
+    { id:"pt5-3", topic:"PDF 5 – Prozessüberwachung", q:"Gib je ein Beispiel für In-Prozess- und Post-Prozess-Messung.", a:["In-Prozess: Schnittkraft/Körperschall/Stromaufnahme","Post-Prozess: Maßprüfung/Oberflächenprüfung/Messmaschine"] },
+
+    // PDF 6 – Montage
+    { id:"pt6-1", topic:"PDF 6 – Montage", q:"Was bedeutet montagegerechte Produktgestaltung?", a:["konstruktiv so gestalten, dass Montage einfach/schnell/fehlerarm/wirtschaftlich ist","Ziele: weniger Teile, einfache Schritte, hohe Qualität"] },
+    { id:"pt6-2", topic:"PDF 6 – Montage", q:"Nenne drei Organisationsformen der Montage.", a:["Baustellenmontage","Gruppenmontage","Reihenmontage","Fließmontage","Taktstraßenmontage"] },
+    { id:"pt6-3", topic:"PDF 6 – Montage", q:"Welche Montageform eignet sich für große ortsfeste Produkte (Kraftwerk, Gebäude)?", a:["Baustellenmontage (Produkt bleibt, Ressourcen kommen zum Produkt)"] },
+    { id:"pt6-4", topic:"PDF 6 – Montage", q:"Nenne ein Beispiel für montagegerechte Gestaltung.", a:["Steckverbindungen statt vieler Schrauben","Teilereduktion/Modularisierung","Poka-Yoke (Verwechslungs-/Fehlmontageschutz)"] },
+
+    // PDF 7 – CNC / NC
+    { id:"pt7-1", topic:"PDF 7 – CNC/NC", q:"Was ist ein NC-Programm und wozu dient es?", a:["Folge von Befehlen für numerisch gesteuerte Maschine","legt Bewegungen, Abläufe, Technologieparameter (F,S,T,M) fest"] },
+    { id:"pt7-2", topic:"PDF 7 – CNC/NC", q:"Woraus besteht ein NC-Satz (NC-Wörter)? Nenne 5.", a:["N (Satznr.)","G (Wegbedingung)","X/Y/Z (Koordinaten)","F (Vorschub)","S (Drehzahl)","T (Werkzeug)","M (Maschinenfunktion)"] },
+    { id:"pt7-3", topic:"PDF 7 – CNC/NC", q:"Unterschied G0 und G1?", a:["G0: Eilgang/Positionieren ohne Bearbeitung","G1: Vorschubbewegung mit Bearbeitung (Materialabtrag)"] },
+
+    // PDF 8 – PPS / Push-Pull / Kanban / Jidoka / Netzplan-Grundlagen
+    { id:"pt8-1", topic:"PDF 8 – PPS/Lean", q:"Was ist PPS (Produktionsplanung und -steuerung)?", a:["Planung, Terminierung, Steuerung und Überwachung der Produktion","Abstimmung von Mengen, Terminen, Kapazitäten, Kosten"] },
+    { id:"pt8-2", topic:"PDF 8 – PPS/Lean", q:"Nenne vier Aufgaben der PPS.", a:["Produktionsprogrammplanung","Materialbedarfsplanung","Termin- und Kapazitätsplanung","Auftragsfreigabe/-steuerung","Produktionsüberwachung (Soll-Ist)"] },
+    { id:"pt8-3", topic:"PDF 8 – PPS/Lean", q:"Push vs. Pull – Unterschied?", a:["Push: prognose-/planbasiert, ‚hineindrücken‘, Risiko Überproduktion/Lager","Pull: bedarfsorientiert, nachgelagerter Prozess zieht, geringere Bestände"] },
+    { id:"pt8-4", topic:"PDF 8 – PPS/Lean", q:"Was ist Kanban (in 1–2 Sätzen)?", a:["Pull-Steuerungsmethode mit Karten/Signalen","regelt Nachschub: was/wieviel/wann/wohin; Ziel: Bestände senken & Fluss stabilisieren"] },
+    { id:"pt8-5", topic:"PDF 8 – PPS/Lean", q:"Nenne drei Voraussetzungen für Kanban.", a:["stabile beherrschte Prozesse","standardisierte Abläufe / geringe Varianz","gleichmäßiger Verbrauch","Transparenz & Disziplin","kurze Durchlaufzeiten"] },
+    { id:"pt8-6", topic:"PDF 8 – PPS/Lean", q:"Was ist Just-in-Time (JIT)?", a:["Bereitstellung/Produktion: richtiges Teil, richtige Menge, richtige Zeit, richtiger Ort","Ziel: Bestände minimieren, kurze Reaktionszeiten (aber störanfälliger)"] },
+    { id:"pt8-7", topic:"PDF 8 – PPS/Lean", q:"Was ist Jidoka? (Abgrenzung zu JIT)", a:["Qualitätsprinzip: Prozess stoppt bei Fehler automatisch/sofort","Fehler nicht weitergeben; Ursache beseitigen","JIT ≠ Jidoka (JIT = Materialfluss, Jidoka = Qualität/Stop)"] },
+    { id:"pt8-8", topic:"PDF 8 – PPS/Lean", q:"Netzplan: Wozu dient er?", a:["stellt Vorgänge + Abhängigkeiten + Dauern dar","ermöglicht Terminplanung (FAZ/FEZ/SAZ/SEZ), Puffer, kritischen Pfad"] },
+    { id:"pt8-9", topic:"PDF 8 – PPS/Lean", q:"Wie bestimmst du beim Zusammenführen im Netzplan den FAZ eines Vorgangs?", a:["FAZ = max(FEZ aller Vorgänger) (längster Pfad entscheidet)"] },
+    { id:"pt8-10", topic:"PDF 8 – PPS/Lean", q:"Kritischer Pfad – Definition.", a:["Folge von Vorgängen mit Gesamtpuffer = 0","bestimmt Projektdauer; Verzögerung → Projektdauer steigt"] },
+
+    // PDF 9 – Industrie 4.0
+    { id:"pt9-1", topic:"PDF 9 – Industrie 4.0", q:"Was versteht man unter Industrie 4.0?", a:["digitale Vernetzung von Menschen, Maschinen, Produkten und IT über die Wertschöpfungskette","Echtzeitdaten, dezentrale/situative Selbststeuerung, Transparenz & Effizienz"] },
+    { id:"pt9-2", topic:"PDF 9 – Industrie 4.0", q:"Nenne die fünf Paradigmen von Industrie 4.0.", a:["Vertikale Integration","Horizontale Integration","Dezentrale Steuerung","Durchgängiges digitales Engineering","Cyber-physische Produktionssysteme (CPPS)"] },
+    { id:"pt9-3", topic:"PDF 9 – Industrie 4.0", q:"Vertikale vs. horizontale Integration – Unterschied?", a:["vertikal: Vernetzung innerhalb des Unternehmens über Ebenen (Sensor→ERP)","horizontal: Vernetzung über Unternehmensgrenzen entlang der Wertschöpfungskette"] },
+    { id:"pt9-4", topic:"PDF 9 – Industrie 4.0", q:"Was ist ein Cyber-physisches System (CPS)?", a:["Verknüpfung physischer Objekte/Prozesse mit IT/Software über Netze","Sensoren/Aktoren, Kommunikation, eigenständige Berechnung/Entscheidungen"] },
+    { id:"pt9-5", topic:"PDF 9 – Industrie 4.0", q:"Was ist CPPS im Unterschied zu CPS?", a:["CPPS = vernetztes Produktionssystem aus vielen CPS + Planung/Steuerung","CPS = einzelnes cyber-physisches System"] },
+  ];
+
+  // ----------------------------
+  // Fortschritt speichern
+  // ----------------------------
+  const STORE_KEY = "pt_flashcards_progress_v1";
+  /** progress[id] = { last: "good"|"bad"|null, good: n, bad: n, seen: n, ts: number } */
+  const progress = loadProgress();
+
+  function loadProgress() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); }
+    catch { return {}; }
+  }
+  function saveProgress() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(progress));
+  }
+  function mark(id, verdict) {
+    const p = progress[id] || { last:null, good:0, bad:0, seen:0, ts:0 };
+    p.seen += 1;
+    p.last = verdict;
+    p.ts = Date.now();
+    if (verdict === "good") p.good += 1;
+    if (verdict === "bad")  p.bad  += 1;
+    progress[id] = p;
+    saveProgress();
+  }
+
+  // ----------------------------
+  // UI State
+  // ----------------------------
+  const elTopic = document.getElementById("topic");
+  const elMode = document.getElementById("mode");
+  const elSearch = document.getElementById("search");
+  const elReveal = document.getElementById("btnReveal");
+  const elNext = document.getElementById("btnNext");
+  const elShuffle = document.getElementById("btnShuffle");
+  const elGood = document.getElementById("btnGood");
+  const elBad = document.getElementById("btnBad");
+  const elReset = document.getElementById("btnReset");
+  const elChipTopic = document.getElementById("chipTopic");
+  const elChipIndex = document.getElementById("chipIndex");
+  const elQ = document.getElementById("qText");
+  const elA = document.getElementById("aBox");
+  const elHint = document.getElementById("hintText");
+  const stTotal = document.getElementById("stTotal");
+  const stGood = document.getElementById("stGood");
+  const stBad = document.getElementById("stBad");
+
+  let deck = [];
+  let idx = 0;
+  let revealed = false;
+
+  // Populate topics
+  const topics = ["Alle PDFs"].concat([...new Set(CARDS.map(c => c.topic))]);
+  for (const t of topics) {
+    const opt = document.createElement("option");
+    opt.value = t;
+    opt.textContent = t;
+    elTopic.appendChild(opt);
+  }
+
+  function buildDeck() {
+    const topic = elTopic.value;
+    const mode = elMode.value;
+    const query = (elSearch.value || "").trim().toLowerCase();
+
+    let cards = CARDS.slice();
+
+    if (topic !== "Alle PDFs") cards = cards.filter(c => c.topic === topic);
+
+    // Search filter
+    if (query) {
+      cards = cards.filter(c => {
+        const aText = Array.isArray(c.a) ? c.a.join(" ").toLowerCase() : String(c.a).toLowerCase();
+        return c.q.toLowerCase().includes(query) || aText.includes(query);
+      });
+    }
+
+    // Mode filter using progress
+    cards = cards.filter(c => {
+      const p = progress[c.id];
+      if (mode === "all") return true;
+      if (mode === "weak") return p?.last === "bad";
+      if (mode === "known") return p?.last === "good";
+      if (mode === "new") return !p || !p.seen;
+      return true;
+    });
+
+    deck = cards;
+    idx = 0;
+    revealed = false;
+    render();
+    renderStats();
+  }
+
+  function shuffleDeck() {
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    idx = 0;
+    revealed = false;
+    render();
+  }
+
+  function currentCard() {
+    if (!deck.length) return null;
+    if (idx < 0) idx = 0;
+    if (idx >= deck.length) idx = 0;
+    return deck[idx];
+  }
+
+  function renderStats() {
+    const inScope = (elTopic.value === "Alle PDFs") ? CARDS : CARDS.filter(c => c.topic === elTopic.value);
+    const query = (elSearch.value || "").trim().toLowerCase();
+    const filtered = query ? inScope.filter(c => {
+      const aText = Array.isArray(c.a) ? c.a.join(" ").toLowerCase() : String(c.a).toLowerCase();
+      return c.q.toLowerCase().includes(query) || aText.includes(query);
+    }) : inScope;
+
+    let good = 0, bad = 0;
+    for (const c of filtered) {
+      const p = progress[c.id];
+      if (p?.last === "good") good++;
+      if (p?.last === "bad") bad++;
+    }
+    stTotal.textContent = String(filtered.length);
+    stGood.textContent = String(good);
+    stBad.textContent = String(bad);
+  }
+
+  function render() {
+    const c = currentCard();
+    if (!c) {
+      elChipTopic.textContent = elTopic.value;
+      elChipIndex.textContent = "0/0";
+      elQ.textContent = "Keine Karten im aktuellen Filter. Ändere Themenblock, Modus oder Suchbegriff.";
+      elA.classList.add("hidden");
+      elA.innerHTML = "";
+      elHint.textContent = "";
+      return;
+    }
+
+    elChipTopic.textContent = c.topic;
+    elChipIndex.textContent = `${idx + 1}/${deck.length}`;
+
+    elQ.textContent = c.q;
+
+    const p = progress[c.id];
+    const last = p?.last ? (p.last === "good" ? "Zuletzt: Gewusst ✅" : "Zuletzt: Nicht gewusst ❌") : "Neu";
+    const seen = p?.seen ? ` • Wiederholungen: ${p.seen}` : "";
+    elHint.textContent = `${last}${seen}`;
+
+    if (revealed) showAnswer(c); else hideAnswer();
+  }
+
+  function showAnswer(card) {
+    revealed = true;
+    elA.classList.remove("hidden");
+    const items = Array.isArray(card.a) ? card.a : [String(card.a)];
+    elA.innerHTML = `<b>Antwort</b><ul>${items.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>`;
+  }
+  function hideAnswer() {
+    revealed = false;
+    elA.classList.add("hidden");
+    elA.innerHTML = "";
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
+  }
+
+  function nextCard() {
+    if (!deck.length) return;
+    idx = (idx + 1) % deck.length;
+    revealed = false;
+    render();
+  }
+
+  // Events
+  elTopic.addEventListener("change", buildDeck);
+  elMode.addEventListener("change", buildDeck);
+  elSearch.addEventListener("input", () => { buildDeck(); });
+
+  elReveal.addEventListener("click", () => {
+    const c = currentCard(); if (!c) return;
+    if (revealed) hideAnswer(); else showAnswer(c);
+  });
+  elNext.addEventListener("click", nextCard);
+  elShuffle.addEventListener("click", () => { shuffleDeck(); });
+
+  elGood.addEventListener("click", () => {
+    const c = currentCard(); if (!c) return;
+    mark(c.id, "good");
+    renderStats();
+    nextCard();
+  });
+
+  elBad.addEventListener("click", () => {
+    const c = currentCard(); if (!c) return;
+    mark(c.id, "bad");
+    renderStats();
+    nextCard();
+  });
+
+  elReset.addEventListener("click", () => {
+    if (!confirm("Wirklich den gesamten Fortschritt zurücksetzen?")) return;
+    localStorage.removeItem(STORE_KEY);
+    for (const k of Object.keys(progress)) delete progress[k];
+    buildDeck();
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.isContentEditable)) return;
+    if (e.code === "Space") { e.preventDefault(); elReveal.click(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); nextCard(); }
+    else if (e.key === "1") { e.preventDefault(); elGood.click(); }
+    else if (e.key === "2") { e.preventDefault(); elBad.click(); }
+  });
+
+  // Init
+  buildDeck();
+</script>
+</body>
+</html>
